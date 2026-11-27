@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14232b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Florbal">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%91%3C/text%3E%3C/svg%3E">
+<title>Florbal – statistiky zápasu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef2f4;--surf:#fff;--ink:#14232b;--mute:#5d707b;--line:#cfd9de;--floor:#dbe6ec;--mark:#fff;--h:#1b64d6;--a:#d4442a;--sel:#14232b;--selink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a20;--surf:#182830;--ink:#e8f0f3;--mute:#93a7b1;--line:#2a3f49;--floor:#22353f;--mark:#8fa6b2;--h:#5b9bff;--a:#ff7a5c;--sel:#e8f0f3;--selink:#0f1a20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a20;--surf:#182830;--ink:#e8f0f3;--mute:#93a7b1;--line:#2a3f49;--floor:#22353f;--mark:#8fa6b2;--h:#5b9bff;--a:#ff7a5c;--sel:#e8f0f3;--selink:#0f1a20;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+@supports(height:100dvh){html,body{height:100dvh}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow:hidden;overscroll-behavior:none}
+#app{height:100%;display:grid;gap:8px;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"hd" "rk" "ca" "cb"}
+@media(orientation:landscape) and (max-height:520px){#app{grid-template-columns:112px minmax(0,1fr) 112px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hd hd hd" "ca rk cb"}.ca,.cb{flex-direction:column}}
+.hd{grid-area:hd;display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 14px}
+.nm{font:700 20px "Barlow Condensed",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm.h{color:var(--h)}.nm.a{color:var(--a);text-align:right}
+.num{font:700 44px/1 "Barlow Condensed",system-ui,sans-serif}
+.num .h{color:var(--h)}.num .a{color:var(--a)}
+button{font:600 15px system-ui,sans-serif;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:12px;min-height:52px;min-width:52px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.rk{grid-area:rk;position:relative;min-height:0;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:6px}
+svg{display:block;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none}
+#rink{stroke-width:2}
+:root{--mark:#6f8797}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--mark:#b4c6d0}}:root[data-theme="dark"]{--mark:#b4c6d0}
+#rt{position:absolute;width:28px;height:28px;border:2px solid #e0148c;border-radius:50%;pointer-events:none;display:none;z-index:3;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+#rt.on{display:block}
+#rt::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#e0148c}
+.rk{touch-action:none}
+#lp{position:absolute;width:136px;height:136px;border-radius:50%;border:3px solid var(--sel);overflow:hidden;background:var(--floor);box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none;display:none;z-index:3}
+#lp.on{display:block}
+#lp svg{display:block;width:100%;height:100%;stroke-width:.5}
+#lp i{position:absolute;inset:0;background:linear-gradient(#e0148c,#e0148c) center/100% 1.5px no-repeat,linear-gradient(#e0148c,#e0148c) center/1.5px 100% no-repeat}
+.ca{grid-area:ca;display:flex;gap:8px}.cb{grid-area:cb;display:flex;gap:8px}
+.ca button{flex:1;min-height:64px;font-size:20px}
+.cb button{flex:1;min-width:0}
+.ca button[aria-pressed="true"]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--sel);color:var(--selink);border-radius:20px;padding:6px 16px;font-weight:600;font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+#sv{grid-column:1/-1;grid-row:2/-1;overflow:auto;display:none;-webkit-user-select:text;user-select:text}
+.st #sv{display:block}.st .rk,.st .ca,.st .cb{display:none}
+.nms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.nms input{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);font:600 17px system-ui,sans-serif;padding:0 12px;width:100%}
+table{width:100%;border-collapse:collapse;background:var(--surf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font:700 20px "Barlow Condensed",system-ui,sans-serif}th.h{color:var(--h)}th.a{color:var(--a)}
+td:first-child,th:first-child{text-align:left}td:first-child{color:var(--mute);font-size:14px}
+tr:last-child td{border-bottom:0}
+.acts{display:flex;gap:8px;margin:10px 0 8px}.acts button{flex:1}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.meta input{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);font:600 16px system-ui,sans-serif;padding:0 12px;width:100%}
+body.ex #ex{display:flex}
+#ex{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left))}
+#ex .bar{display:flex;gap:8px}#ex .bar button{flex:1;padding:0 6px}
+#ex .bar button[aria-pressed="true"]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+#exs{flex:1;min-height:0;overflow:auto;text-align:center}
+#exs img{width:100%;max-width:640px;height:auto;border-radius:8px;background:#fff;-webkit-touch-callout:default}
+.hintx{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hd">
+    <div class="nm h" id="lh"></div>
+    <div class="num" id="sc"></div>
+    <div class="nm a" id="la"></div>
+    <button id="tab" aria-label="Zobrazit statistiky">Statistiky</button>
+  </header>
+
+  <section class="rk">
+    <svg id="rink" viewBox="0 -16 400 216" role="img" aria-label="Hřiště – klepnutím zapíšete střelu"></svg>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="lp"><svg id="lps" viewBox="0 0 36 36"></svg><i></i></div>
+    <div id="rt"></div>
+  </section>
+
+  <div class="ca">
+    <button id="goal" aria-pressed="false">Gól</button>
+    <button id="reb" aria-pressed="false">Dorážka</button>
+  </div>
+  <div class="cb">
+    <button id="undo">Zpět</button>
+    <button id="team"></button>
+    <button id="swap">Strany</button>
+    <button id="per"></button>
+  </div>
+
+  <div id="ex" role="dialog" aria-label="Export zápasu">
+    <div class="bar"><button data-x="all" aria-pressed="true">Vše</button><button data-x="common" aria-pressed="false">Společná</button><button data-x="teams" aria-pressed="false">Po týmech</button><button id="exclose">Zavřít</button></div>
+    <div id="exs"><img id="exi" alt="Náhled exportu zápasu"><p class="hintx" id="exmsg">Obrázek můžete také podržet a uložit nebo sdílet.</p></div>
+    <div class="bar"><button id="exsave">Sdílet obrázek</button><button id="excsv">Data CSV</button></div>
+  </div>
+  <section id="sv">
+    <div class="acts"><button id="back">Zpět k zápisu</button><button id="exopen">Export</button></div>
+    <table id="stats"></table>
+    <div class="nms"><input id="nh" aria-label="Název domácích" maxlength="20"><input id="na" aria-label="Název hostů" maxlength="20"></div>
+    <div class="meta"><input id="md" type="date" aria-label="Datum zápasu"><input id="mo" placeholder="Soupeř / název zápasu" aria-label="Soupeř nebo název zápasu" maxlength="40"></div>
+    <div class="acts"><button id="reset">Nový zápas</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+var KEY='florbal-stats-v1';
+var S={names:{h:'Domácí',a:'Hosté'},ev:[],dir:1,team:'auto',goal:false,reb:false,per:1,view:'in'};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.ev)S=Object.assign(S,p);}}catch(e){}
+S.team='auto';S.goal=false;S.reb=false;S.view='in';
+S.meta=S.meta||{date:new Date().toISOString().slice(0,10),opp:''};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var esc=function(x){return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
+var GX={l:35,r:365},COL={h:'var(--h)',a:'var(--a)'};
+function atk(t){return ((t==='h')===(S.dir===1))?GX.r:GX.l}
+function zone(e){var d=Math.hypot(e.x-e.ax,e.y-100)/10;return d<6?0:(d<12?1:2)}
+
+function rinkLines(c){
+  var L='stroke="'+c+'" fill="none"',s='<line x1="200" y1="0" x2="200" y2="200" '+L+'/><circle cx="200" cy="100" r="3" fill="'+c+'"/>';
+  var plus=function(x,y){return '<path d="M'+(x-3.5)+' '+y+'h7M'+x+' '+(y-3.5)+'v7" '+L+' stroke-width="1.6"/>';};
+  s+=plus(200,15)+plus(200,185);
+  [35,365].forEach(function(g,i){
+    var d=i?-1:1;
+    s+='<rect x="'+Math.min(g-10*d,g+30*d)+'" y="75" width="40" height="50" '+L+'/>'
+     +'<rect x="'+Math.min(g,g+10*d)+'" y="87.5" width="10" height="25" '+L+'/>'
+     +'<rect x="'+Math.min(g,g-6.5*d)+'" y="92" width="6.5" height="16" fill="'+c+'" stroke="none"/>'
+     +''
+     +'<circle cx="'+g+'" cy="100" r="60" '+L+' stroke-dasharray="3 5" opacity=".6"/>'+plus(g,15)+plus(g,185);
+  });
+  return s;
+}
+function drawRink(){
+  var s='<rect x="0" y="0" width="400" height="200" rx="30" fill="var(--floor)"/>'+rinkLines('var(--mark)')+'<rect x="0" y="0" width="400" height="200" rx="30" fill="none" stroke="var(--mark)" stroke-width="3"/>';
+  var R=S.dir===1?'h':'a',Lt=S.dir===1?'a':'h';
+  s+='<text x="300" y="-4" text-anchor="middle" font-size="13" font-weight="700" fill="'+COL[R]+'">'+esc(S.names[R])+' ▸</text>'
+   +'<text x="100" y="-4" text-anchor="middle" font-size="13" font-weight="700" fill="'+COL[Lt]+'">◂ '+esc(S.names[Lt])+'</text>';
+  S.ev.forEach(function(e){
+    if(e.r)s+='<circle cx="'+e.x+'" cy="'+e.y+'" r="10.5" fill="none" stroke="'+COL[e.t]+'" stroke-width="1.5" stroke-dasharray="3 2.5"/>';
+    s+=e.g?'<circle cx="'+e.x+'" cy="'+e.y+'" r="6.5" fill="'+COL[e.t]+'" stroke="var(--surf)" stroke-width="1.5"/>'
+          :'<circle cx="'+e.x+'" cy="'+e.y+'" r="5.5" fill="var(--surf)" stroke="'+COL[e.t]+'" stroke-width="2.5"/>';
+  });
+  $('rink').innerHTML=s;
+}
+
+function stats(t){
+  var r={sh:0,g:0,rs:0,rg:0,z:[[0,0],[0,0],[0,0]],p:{1:[0,0],2:[0,0],3:[0,0]}};
+  S.ev.forEach(function(e){
+    if(e.t!==t)return;
+    r.sh++;if(e.g)r.g++;if(e.r){r.rs++;if(e.g)r.rg++;}
+    var z=zone(e);r.z[z][0]++;if(e.g)r.z[z][1]++;
+    r.p[e.p][0]++;if(e.g)r.p[e.p][1]++;
+  });
+  return r;
+}
+function pct(g,s){return s?Math.round(g/s*100)+' %':'–'}
+function sg(x){return x[0]+' / '+x[1]}
+
+function render(){
+  var h=stats('h'),a=stats('a'),n=S.names;
+  document.body.classList.toggle('st',S.view==='st');
+  $('lh').textContent=n.h;$('la').textContent=n.a;
+  $('sc').innerHTML='<span class="h">'+h.g+'</span> : <span class="a">'+a.g+'</span>';
+  $('goal').setAttribute('aria-pressed',S.goal);$('reb').setAttribute('aria-pressed',S.reb);
+  $('team').textContent='Tým: '+(S.team==='auto'?'auto':n[S.team]);
+  $('per').textContent=S.per+'. třetina';
+  var rows=[['Střely celkem (vč. gólů)',h.sh,a.sh],['Góly',h.g,a.g],['Úspěšnost střelby',pct(h.g,h.sh),pct(a.g,a.sh)],
+   ['Dorážky – střely',h.rs,a.rs],['Dorážky – góly',h.rg,a.rg],
+   ['Do 6 m od branky (střely / góly)',sg(h.z[0]),sg(a.z[0])],['6–12 m',sg(h.z[1]),sg(a.z[1])],['Nad 12 m',sg(h.z[2]),sg(a.z[2])],
+   ['1. třetina (střely / góly)',sg(h.p[1]),sg(a.p[1])],['2. třetina',sg(h.p[2]),sg(a.p[2])],['3. třetina',sg(h.p[3]),sg(a.p[3])]];
+  var t='<tr><th></th><th class="h">'+esc(n.h)+'</th><th class="a">'+esc(n.a)+'</th></tr>';
+  rows.forEach(function(r){t+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';});
+  $('stats').innerHTML=t;
+  if(document.activeElement!==$('nh'))$('nh').value=n.h;
+  if(document.activeElement!==$('na'))$('na').value=n.a;
+  if(document.activeElement!==$('mo'))$('mo').value=S.meta.opp||'';
+  if(document.activeElement!==$('md'))$('md').value=S.meta.date||'';
+  drawRink();
+}
+
+var tt;
+function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},1400);}
+
+function place(q){
+  var t=S.team==='auto'?((q.x>200)===(S.dir===1)?'h':'a'):S.team;
+  var e={t:t,x:Math.round(q.x),y:Math.round(q.y),g:S.goal,r:S.reb,p:S.per,ax:atk(t)};
+  S.ev.push(e);
+  toast((e.g?'GÓL':'Střela')+' · '+S.names[t]+(e.r?' · dorážka':'')+' · '+(Math.hypot(e.x-e.ax,e.y-100)/10).toFixed(0)+' m');
+  S.goal=false;S.reb=false;save();render();
+  if(navigator.vibrate)try{navigator.vibrate(e.g?40:15)}catch(x){}
+}
+var hold=null,OFF=36,rkEl=$('rink').parentNode;
+function sel(h){
+  var sv=$('rink'),m=sv.getScreenCTM(),bot=m.f+200*m.d,f=Math.max(0,Math.min(1,(bot-h.cy)/50)),pt=sv.createSVGPoint();
+  pt.x=h.cx;pt.y=h.cy-(h.on?OFF*f:0);
+  var q=pt.matrixTransform(m.inverse());
+  h.q={x:Math.max(0,Math.min(400,q.x)),y:Math.max(0,Math.min(200,q.y))};
+  h.sx=m.e+h.q.x*m.a;h.sy=m.f+h.q.y*m.d;
+}
+function lpMove(h){
+  var rk=rkEl.getBoundingClientRect(),z=136,rx=h.sx-rk.left,ry=h.sy-rk.top,lx=rx-z/2,ty=ry-z-26;
+  if(ty<4){ty=ry-z/2;lx=rx<rk.width/2?rx+50:rx-50-z;}
+  $('lp').style.left=Math.max(4,Math.min(rk.width-z-4,lx))+'px';
+  $('lp').style.top=Math.max(4,Math.min(rk.height-z-4,ty))+'px';
+  $('rt').style.left=(rx-14)+'px';$('rt').style.top=(ry-14)+'px';
+  $('lps').setAttribute('viewBox',(h.q.x-18)+' '+(h.q.y-18)+' 36 36');
+}
+function startLp(){if(!hold||hold.on)return;clearTimeout(hold.tm);hold.on=true;sel(hold);$('lps').innerHTML=$('rink').innerHTML;$('lp').classList.add('on');$('rt').classList.add('on');lpMove(hold);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}
+function endHold(ev,ok){
+  if(!hold||ev.pointerId!==hold.id)return;
+  var h=hold;hold=null;clearTimeout(h.tm);$('lp').classList.remove('on');$('rt').classList.remove('on');
+  if(ok)place(h.q);
+}
+rkEl.addEventListener('pointerdown',function(ev){
+  ev.preventDefault();
+  try{this.setPointerCapture(ev.pointerId)}catch(x){}
+  hold={id:ev.pointerId,cx:ev.clientX,cy:ev.clientY,x0:ev.clientX,y0:ev.clientY,on:false};
+  sel(hold);
+  hold.tm=setTimeout(startLp,280);
+});
+rkEl.addEventListener('pointermove',function(ev){
+  if(!hold||ev.pointerId!==hold.id)return;
+  hold.cx=ev.clientX;hold.cy=ev.clientY;
+  if(!hold.on&&Math.hypot(ev.clientX-hold.x0,ev.clientY-hold.y0)>10)startLp();
+  sel(hold);
+  if(hold.on)lpMove(hold);
+});
+rkEl.addEventListener('pointerup',function(ev){endHold(ev,true);});
+rkEl.addEventListener('pointercancel',function(ev){endHold(ev,false);});
+rkEl.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+$('goal').onclick=function(){S.goal=!S.goal;render();};
+$('reb').onclick=function(){S.reb=!S.reb;render();};
+$('undo').onclick=function(){var e=S.ev.pop();if(e)toast('Smazáno: '+(e.g?'gól':'střela')+' · '+S.names[e.t]);save();render();};
+$('team').onclick=function(){S.team=S.team==='auto'?'h':(S.team==='h'?'a':'auto');render();};
+$('swap').onclick=function(){S.dir=-S.dir;save();render();};
+$('per').onclick=function(){S.per=S.per%3+1;if(S.per!==1)S.dir=-S.dir;save();render();};
+$('tab').onclick=function(){S.view='st';render();};
+$('back').onclick=function(){S.view='in';render();};
+$('nh').oninput=function(){S.names.h=this.value||'Domácí';save();render();};
+$('na').oninput=function(){S.names.a=this.value||'Hosté';save();render();};
+var DL=null,exMode='all',ex=null,HC='#1b64d6',AC='#d4442a',INK='#14232b',MU='#5d707b',TC={h:HC,a:AC};
+try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){DL=d;exUi();}).catch(function(){});}catch(e){}
+function exUi(){}
+function T(x,y,t,sz,w,c,a){return '<text x="'+x+'" y="'+y+'" font-size="'+sz+'" font-weight="'+(w||400)+'" fill="'+(c||INK)+'" text-anchor="'+(a||'start')+'">'+esc(t)+'</text>';}
+function rinkG(x0,y0,w,evs,flip){
+  var s='<g transform="translate('+x0+','+y0+') scale('+w/400+')" stroke-width="1.4"><rect width="400" height="200" rx="30" fill="#e9f0f4"/>'+rinkLines('#9db2bf')+'<rect width="400" height="200" rx="30" fill="none" stroke="#9db2bf" stroke-width="3"/>';
+  evs.forEach(function(e){var f=flip&&e.ax<200,x=f?400-e.x:e.x,y=f?200-e.y:e.y,c=TC[e.t];
+    if(e.r)s+='<circle cx="'+x+'" cy="'+y+'" r="9.5" fill="none" stroke="'+c+'" stroke-width="1.4" stroke-dasharray="3 2.5"/>';
+    s+=e.g?'<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>':'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff" stroke="'+c+'" stroke-width="2.5"/>';});
+  return s+'</g>';
+}
+function lg(y){var k='stroke="'+INK+'" stroke-width="3"';
+  return '<circle cx="60" cy="'+y+'" r="11" fill="'+INK+'"/>'+T(82,y+9,'Gól',26)
+   +'<circle cx="190" cy="'+y+'" r="10" fill="#fff" '+k+'/>'+T(212,y+9,'Střela',26)
+   +'<circle cx="350" cy="'+y+'" r="10" fill="#fff" '+k+'/><circle cx="350" cy="'+y+'" r="18" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="5 4"/>'+T(380,y+9,'Dorážka',26)
+   +'<circle cx="560" cy="'+y+'" r="11" fill="'+HC+'"/>'+T(582,y+9,S.names.h.slice(0,14),26,600,HC)
+   +'<circle cx="810" cy="'+y+'" r="11" fill="'+AC+'"/>'+T(832,y+9,S.names.a.slice(0,14),26,600,AC);}
+function buildReport(m){
+  var W=1080,P=40,n=S.names,h=stats('h'),a=stats('a'),y=190,b='';
+  var sub=[S.meta.date?S.meta.date.split('-').reverse().join('. '):'',S.meta.opp].filter(Boolean).join(' · ');
+  b+=T(P,92,n.h,40,700,HC)+T(W/2,96,h.g+' : '+a.g,64,700,INK,'middle')+T(W-P,92,n.a,40,700,AC,'end');
+  if(sub)b+=T(W/2,146,sub,28,400,MU,'middle');
+  if(m!=='teams'){b+=T(P,y+30,'Mapa střel – všechny střely',30,700);y+=50;b+=rinkG(P,y,1000,S.ev,false);y+=550;b+=lg(y);y+=70;}
+  var R=[['Střely celkem (vč. gólů)',h.sh,a.sh],['Góly',h.g,a.g],['Úspěšnost střelby',pct(h.g,h.sh),pct(a.g,a.sh)],['Dorážky – střely',h.rs,a.rs],['Dorážky – góly',h.rg,a.rg],
+   ['Do 6 m od branky (střely / góly)',sg(h.z[0]),sg(a.z[0])],['6–12 m',sg(h.z[1]),sg(a.z[1])],['Nad 12 m',sg(h.z[2]),sg(a.z[2])],
+   ['1. třetina (střely / góly)',sg(h.p[1]),sg(a.p[1])],['2. třetina',sg(h.p[2]),sg(a.p[2])],['3. třetina',sg(h.p[3]),sg(a.p[3])]];
+  b+=T(P,y+30,'Statistiky zápasu',30,700);y+=50;
+  b+='<rect x="'+P+'" y="'+y+'" width="1000" height="56" fill="'+INK+'"/>'+T(700,y+38,n.h.slice(0,12),28,700,'#fff','middle')+T(900,y+38,n.a.slice(0,12),28,700,'#fff','middle');y+=56;
+  R.forEach(function(r,i){b+='<rect x="'+P+'" y="'+y+'" width="1000" height="52" fill="'+(i%2?'#fff':'#f1f5f7')+'"/>'+T(P+16,y+35,r[0],25,400,INK)+T(700,y+36,r[1],28,600,INK,'middle')+T(900,y+36,r[2],28,600,INK,'middle');y+=52;});
+  y+=50;
+  if(m!=='common'){['h','a'].forEach(function(t){var s=t==='h'?h:a;
+    b+=T(P,y+30,n[t]+' – mapa střel (útok doprava)',30,700,TC[t]);y+=44;
+    b+=T(P,y+22,'Střely '+s.sh+' · Góly '+s.g+' · Dorážky '+s.rs,24,400,MU);y+=34;
+    b+=rinkG(P,y,1000,S.ev.filter(function(e){return e.t===t}),true);y+=550;});
+    if(m==='teams'){b+=lg(y);y+=70;}}
+  b+=T(W/2,y+10,'Florbal – statistiky zápasu',22,400,MU,'middle');y+=50;
+  return {h:y,s:'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="'+y+'" viewBox="0 0 1080 '+y+'" font-family="Helvetica,Arial,sans-serif"><rect width="1080" height="'+y+'" fill="#fff"/>'+b+'</svg>'};
+}
+function showEx(){ex=buildReport(exMode);$('exi').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ex.s);
+  document.querySelectorAll('#ex [data-x]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.x===exMode);});}
+function saveFile(name,data){
+  if(DL)return DL.save({filename:name,data:data});
+  var blob=data instanceof Blob?data:new Blob([data],{type:'text/csv;charset=utf-8'}),file=null;
+  try{file=new File([blob],name,{type:blob.type});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:name});
+  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},4000);return Promise.resolve();
+}
+function fname(x){return 'florbal_'+(S.meta.date||'zapas')+'.'+x;}
+function exErr(e){if(e&&e.code!=='declined'&&e.name!=='AbortError')$('exmsg').textContent='Uložení se nepovedlo. Podržte obrázek a uložte ho ručně.';}
+$('exopen').onclick=function(){document.body.classList.add('ex');$('exmsg').textContent='Obrázek můžete také podržet a uložit nebo sdílet.';showEx();};
+$('exclose').onclick=function(){document.body.classList.remove('ex');};
+document.querySelectorAll('#ex [data-x]').forEach(function(b){b.onclick=function(){exMode=b.dataset.x;showEx();};});
+$('exsave').onclick=function(){var r=ex,im=new Image();
+  im.onload=function(){var c=document.createElement('canvas');c.width=1080;c.height=r.h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1080,r.h);x.drawImage(im,0,0);
+    c.toBlob(function(bl){if(!bl){exErr({});return;}saveFile(fname('png'),bl).catch(exErr);},'image/png');};
+  im.onerror=function(){exErr({});};im.src=$('exi').src;};
+$('excsv').onclick=function(){var q=function(v){return '"'+String(v).replace(/"/g,'""')+'"'},f=function(v){return v.toFixed(1).replace('.',',')};
+  var l=['Tým;Třetina;Gól;Dorážka;X (m);Y (m);Vzdálenost od branky (m)'];
+  S.ev.forEach(function(e){l.push([q(S.names[e.t]),e.p,e.g?1:0,e.r?1:0,f(e.x/10),f(e.y/10),f(Math.hypot(e.x-e.ax,e.y-100)/10)].join(';'));});
+  saveFile(fname('csv'),'\ufeff'+l.join('\r\n')).catch(exErr);};
+$('md').oninput=function(){S.meta.date=this.value;save();};
+$('mo').oninput=function(){S.meta.opp=this.value;save();};
+exUi();
+var armed=false,tm;
+$('reset').onclick=function(){
+  if(!armed){armed=true;this.textContent='Opravdu smazat vše?';tm=setTimeout(function(){armed=false;$('reset').textContent='Nový zápas';},3000);return;}
+  clearTimeout(tm);armed=false;this.textContent='Nový zápas';
+  S.ev=[];S.dir=1;S.per=1;S.view='in';S.meta={date:new Date().toISOString().slice(0,10),opp:''};save();render();
+};
+render();
+})();
+</script>
+</body>
+</html>
