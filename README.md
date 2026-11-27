@@ -12,6 +12,14 @@ Jednoduchá webová aplikace pro zapisování střel během florbalového zápas
 
 Gól a Dorážka platí vždy jen pro jednu následující střelu.
 
+## Legenda mapy
+
+- **Plný puntík** – gól
+- **Prázdný puntík** – střela, která nebyla gól
+- **Barva** – tým (modrá domácí, červená hosté)
+- **Čárkovaný kruh kolem puntíku** – dorážka
+- **Velký čárkovaný oblouk u branky** – vzdálenost 6 m od branky. Podle něj se ve statistikách počítají střely „do 6 m“ (dál jsou pásma 6–12 m a nad 12 m).
+
 ## Ovládání
 
 - **Tým: auto / Domácí / Hosté** – přepíná výběr týmu ručně, např. při střele z vlastní poloviny.
